@@ -31,9 +31,11 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jdt.core.ICompilationUnit;
 import org.eclipse.jdt.core.IPackageFragment;
+import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.jdt.core.JavaModelException;
 import org.eclipse.jdt.core.dom.MethodDeclaration;
 
+import damp.ekeko.EkekoLog;
 import damp.ekeko.JavaProjectModel;
 import soot.SootMethod;
 import soot.Unit;
@@ -93,10 +95,10 @@ public class AspectJProjectModel extends JavaProjectModel {
 
 	private void updateAJProjectFacade() throws CoreException {
 		IProject p = getProject();
-		System.out.println("Updating AspectJ project model facade for:" + p.getName());
+		EkekoLog.println("Updating AspectJ project model facade for:" + p.getName());
 		ajFacade = AJProjectModelFactory.getInstance().getModelForProject(getProject());
 		if(!ajFacade.hasModel()) {
-			System.out.println("Forcing AspectJ re-build of project:"  + p.getName());
+			EkekoLog.println("Forcing AspectJ re-build of project:"  + p.getName());
 			performCleanProjectBuild();
 		}
 	}
@@ -156,15 +158,18 @@ public class AspectJProjectModel extends JavaProjectModel {
 	}
 
 	public CompilationUnit parseAJ(AJCompilationUnit ajcu,IProgressMonitor monitor) throws JavaModelException {
-		//note that the JDT parser has  been configured for JLS4
-		ASTParser ajdtparser = ASTParser.newParser(AST.JLS3); 	
+		ASTParser ajdtparser = ASTParser.newParser(AST.getJLSLatest()); 	
 
 		//options seem to be necessary: https://bugs.eclipse.org/bugs/show_bug.cgi?id=211201
 		Map<String,String> options = new HashMap<String,String>();
-		options.put(CompilerOptions.OPTION_Source, "1.5");
+		options.put(CompilerOptions.OPTION_Source, javaProject.getOption(JavaCore.COMPILER_SOURCE, true));
+		options.put(CompilerOptions.OPTION_Compliance, javaProject.getOption(JavaCore.COMPILER_COMPLIANCE, true));
+		options.put(CompilerOptions.OPTION_TargetPlatform, javaProject.getOption(JavaCore.COMPILER_CODEGEN_TARGET_PLATFORM, true));
 		ajdtparser.setCompilerOptions(options);
 
-		ajdtparser.setResolveBindings(true);
+		//bindings cannot be resolved without a project (see below), 
+		//while requesting them requires a system library as of Java 9
+		ajdtparser.setResolveBindings(false);
 		ajdtparser.setKind(ASTParser.K_COMPILATION_UNIT);
 
 		//ajdtparser.setProject(ajcu.getJavaProject());
@@ -195,7 +200,7 @@ public class AspectJProjectModel extends JavaProjectModel {
 	@Override
 	public void populate(IProgressMonitor monitor) throws CoreException {
 		updateAJBuildInformation();
-		System.out.println("Populating AspectJProjectModel for: " + javaProject.getElementName());
+		EkekoLog.println("Populating AspectJProjectModel for: " + javaProject.getElementName());
 		for(IPackageFragment frag : javaProject.getPackageFragments()) {
 			if(monitor.isCanceled())
 				buildCanceled();
@@ -230,7 +235,7 @@ public class AspectJProjectModel extends JavaProjectModel {
 		//for(CompilationUnit cu : ajicu2ajast.values()) 	
 		//	addInformationFromVisitor(visitCompilationUnitForInformation(cu));
 		final long duration = System.currentTimeMillis() - startTime;
-		System.out.println("Gathered information from AJDT compilation units in " + duration + "ms");	
+		EkekoLog.println("Gathered information from AJDT compilation units in " + duration + "ms");	
 	}
 
 	@Override

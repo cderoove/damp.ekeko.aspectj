@@ -37,9 +37,14 @@
 (defn
   ajdt-node-classes-java
   []
-  (let [lasttypeint 84] 
-    (for [i (range 1 (inc lasttypeint))]
-      (ASTNode/nodeClassForType i))))
+  ;the number of node types increases with every version of Java
+  (take-while 
+    identity
+    (map (fn [i] 
+           (try 
+             (ASTNode/nodeClassForType (int i))
+             (catch IllegalArgumentException e nil)))
+         (iterate inc 1))))
 
 (defn
   ajdt-node-classes-aspectj
@@ -121,7 +126,7 @@
   (.getStructuralProperty n p))
 
 (defn nodeclass-property-descriptors [^Class cls]
-  (clojure.lang.Reflector/invokeStaticMethod cls "propertyDescriptors" (to-array [org.aspectj.org.eclipse.jdt.core.dom.AST/JLS3])))
+  (clojure.lang.Reflector/invokeStaticMethod cls "propertyDescriptors" (to-array [(org.aspectj.org.eclipse.jdt.core.dom.AST/getJLSLatest)])))
 
 (def property-descriptors-per-node-class
   (memoize 

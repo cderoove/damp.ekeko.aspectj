@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+   <feature id="damp.ekeko.feature">
+      <category name="ekeko"/>
+   </feature>
+   <feature id="damp.ekeko.visualizer.feature">
+      <category name="ekeko"/>
+   </feature>
+   <feature id="damp.ekeko.aspectj.feature">
+      <category name="ekeko"/>
+   </feature>
+   <category-def name="ekeko" label="Ekeko"/>
+   <!-- lets Eclipse retrieve the AspectJ Development Tools when installing GASR -->
+   <repository-reference location="https://download.eclipse.org/tools/ajdt/439/dev/update/" name="AspectJ Development Tools" enabled="true"/>
+</site>

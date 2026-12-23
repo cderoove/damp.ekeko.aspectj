@@ -14,30 +14,31 @@
 		<module>./damp.ekeko.aspectj.plugin</module>
 		<module>./damp.ekeko.aspectj.plugin.test</module>
 		<module>./damp.ekeko.aspectj.feature</module>
+		<module>./damp.ekeko.aspectj.repository</module>
 	</modules>
 
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<tycho.version>0.23.0</tycho.version>
-		<tycho-extras.version>0.23.0</tycho-extras.version>
-		<neon-repo.url>http://download.eclipse.org/releases/neon</neon-repo.url>
+		<tycho.version>5.0.4</tycho.version>
+		<eclipse-repo.url>https://download.eclipse.org/releases/2026-12/</eclipse-repo.url>
+		<!-- most recent build of the AspectJ Development Tools; targets Eclipse 2026-03, but works in 2026-12 -->
+		<ajdt-repo.url>https://download.eclipse.org/tools/ajdt/439/dev/update/</ajdt-repo.url>
+		<!-- version of org.eclipse.equinox.weaving.hook in ${ajdt-repo.url} -->
+		<weaving.hook.version>1.4.400.v20250628-0635</weaving.hook.version>
 	</properties>
 
+	<!-- Ekeko itself is resolved from the local Maven repository: run "mvn install"
+	     in a checkout of damp.ekeko first. -->
 	<repositories>
 		<repository>
-				<id>neon</id>
-				<url>${neon-repo.url}</url>
-				<layout>p2</layout>
-		</repository>
-		<repository>
-			<id>Counterclockwise stable versions Site</id>
-			<url>http://updatesite.ccw-ide.org/stable</url>
+			<id>eclipse</id>
+			<url>${eclipse-repo.url}</url>
 			<layout>p2</layout>
 		</repository>
 		<repository>
-			<id>AJDT 4.4 development snapshots</id>
-			<url>http://download.eclipse.org/tools/ajdt/44/dev/update/</url>
+			<id>ajdt</id>
+			<url>${ajdt-repo.url}</url>
 			<layout>p2</layout>
 		</repository>
 	</repositories>
@@ -62,21 +63,12 @@
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>target-platform-configuration</artifactId>
 				<configuration>
+					<executionEnvironment>JavaSE-25</executionEnvironment>
 					<environments>
 						<environment>
 							<os>linux</os>
 							<ws>gtk</ws>
-							<arch>x86</arch>
-						</environment>
-						<environment>
-							<os>linux</os>
-							<ws>gtk</ws>
 							<arch>x86_64</arch>
-						</environment>
-						<environment>
-							<os>win32</os>
-							<ws>win32</ws>
-							<arch>x86</arch>
 						</environment>
 						<environment>
 							<os>win32</os>
@@ -87,6 +79,11 @@
 							<os>macosx</os>
 							<ws>cocoa</ws>
 							<arch>x86_64</arch>
+						</environment>
+						<environment>
+							<os>macosx</os>
+							<ws>cocoa</ws>
+							<arch>aarch64</arch>
 						</environment>
 					</environments>
 				</configuration>
@@ -119,9 +116,9 @@
 					<version>${tycho.version}</version>
 					<dependencies>
 						<dependency>
-							<groupId>org.eclipse.tycho.extras</groupId>
+							<groupId>org.eclipse.tycho</groupId>
 							<artifactId>tycho-buildtimestamp-jgit</artifactId>
-							<version>${tycho-extras.version}</version>
+							<version>${tycho.version}</version>
 						</dependency>
 					</dependencies>
 					<configuration>
@@ -136,21 +133,5 @@
 		</pluginManagement>
 
 	</build>
-
-	<profiles>
-		<!-- when built with this profile, pre-built dependencies will be fetched
-			from the public update-site -->
-		<profile>
-			<id>build-individual-bundles</id>
-			<repositories>
-				<repository>
-					<id>eclipse-repo</id>
-					<url>http://soft.vub.ac.be/~cderoove/eclipse/</url>
-					<layout>p2</layout>
-				</repository>
-			</repositories>
-		</profile>
-	</profiles>
-
 
 </project>
