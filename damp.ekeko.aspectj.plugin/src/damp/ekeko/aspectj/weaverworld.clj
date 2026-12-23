@@ -1007,12 +1007,14 @@ damp.ekeko.aspectj.weaverworld
   [?advice]
   (conda
     [(v+ ?advice) 
-     (succeeds (instance? org.aspectj.weaver.ShadowMunger ?advice))]
+     (succeeds (instance? Advice ?advice))]
     [(v- ?advice) 
      (fresh [?world ?advices]
             (weaverworld ?world)
             (equals ?advices (-> ?world .getCrosscuttingMembersSet .getShadowMungers))
-            (contains ?advices  ?advice))]))
+            (contains ?advices  ?advice)
+            ;the others are Checkers, stemming from a declare warning or declare error
+            (succeeds (instance? Advice ?advice)))]))
 
 ;TODO: any corner cases?
 (defn
@@ -1725,7 +1727,7 @@ type-intertype
   (all
     (declare ?declare)
     (succeeds (instance? DeclareTypeErrorOrWarning ?declare))
-    (succeeds (.isError ?declare))))
+    (equals false (.isError ?declare))))
 
 
 (defn
@@ -1739,11 +1741,12 @@ type-intertype
 
 (defn 
   declare|terror
-  "Relation of all warning declare declarations (type pattern)."
+  "Relation of all error declare declarations (type pattern)."
   [?declare]
-  (declare ?declare)
-  (succeeds (instance? DeclareTypeErrorOrWarning ?declare))
-  (equals true (.isError ?declare)))
+  (all
+    (declare ?declare)
+    (succeeds (instance? DeclareTypeErrorOrWarning ?declare))
+    (succeeds (.isError ?declare))))
 
 
 
@@ -1881,7 +1884,8 @@ type-intertype
                  (aspect|dominates-aspect-explicitly ?dominator ?intermediate ?prec)
                  (aspect|dominates-aspect-explicitly+ ?intermediate ?subordinate))]))
 
-;	precedence rules: sub-aspects implicitly have precedence over their super-aspect;	Not reified: for advice of same aspect lexically first advice has implicit precedence over second advice
+;	precedence rules: sub-aspects implicitly have precedence over their super-aspect
+;	Not reified: for advice of same aspect lexically first advice has implicit precedence over second advice
 
 (defn
   aspect|dominates|implicitly-aspect+

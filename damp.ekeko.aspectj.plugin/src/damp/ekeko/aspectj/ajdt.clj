@@ -23,6 +23,14 @@
 
 (clojure.core/declare nodes-of-type)
 
+;the arrays returned by the methods of AspectElement
+(extend-ISupportContains-to-arrays-of-class AdviceElement)
+(extend-ISupportContains-to-arrays-of-class DeclareElement)
+(extend-ISupportContains-to-arrays-of-class PointcutElement)
+(extend-ISupportContains-to-arrays-of-class IntertypeElement)
+(extend-ISupportContains-to-arrays-of-class IField)
+(extend-ISupportContains-to-arrays-of-class IMethod)
+
 
 ;; AST Nodes
 ;; ---------
@@ -46,7 +54,7 @@
                             [(v- ?keyword) (fresh [?keywords]
                                                   (equals ?keywords (map (fn [^Class c]
                                                                        (astnode/ekeko-keyword-for-class c))
-                                                                     astnode/ajdt-node-classes))
+                                                                     (astnode/ajdt-node-classes)))
                                                   (contains ?keywords ?keyword)
                                                   (ast ?keyword ?node))])]))
 
@@ -176,7 +184,8 @@
     (compilationunit ?ajcu)
     (equals ?aspects (.getAllAspects ^AJCompilationUnit ?ajcu))
     (contains ?aspects ?sourcetype)
-    (succeeds (instance? SourceType ?sourcetype))))
+    (succeeds (instance? SourceType ?sourcetype))
+    (fails (succeeds (instance? AspectElement ?sourcetype)))))
 
 (defn
   aspect-advice

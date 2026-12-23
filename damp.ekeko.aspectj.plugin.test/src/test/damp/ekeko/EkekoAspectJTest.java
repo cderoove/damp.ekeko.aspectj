@@ -26,7 +26,7 @@ public class EkekoAspectJTest {
 				"AJ-LMP-AdviceOrdering" , 
 				"AJ-LMP-Inclusion",
 				"AJ-LMP-MarkerIface",
-				//"AJ-LMP-Pointcuts",
+				"AJ-LMP-Pointcuts",
 				"AJ-LMP-RefineUsedPointcut", 
 				"AJ-LMP-Wormhole",
 				"AJ-LMP-ITD",
@@ -34,7 +34,8 @@ public class EkekoAspectJTest {
 				"AJ-LMP-MutExHeuristics",
 				"AJ-LMP-Precedence",
 				"AJ-LMP-SimpleReentrancy",
-				"AJ-LMP-Annotations"
+				"AJ-LMP-Annotations",
+				"AJ-ModernJava"
 		};
 		for(String projectName : projectNames) {
 			EkekoTestHelper.ensureProjectImported(myBundle, "/resources/TestCases/", projectName);

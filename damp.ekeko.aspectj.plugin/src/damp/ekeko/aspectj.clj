@@ -11,7 +11,7 @@
              [weaverworld :as world]
              [assumptions :as assumptions]
              ])
-  (:import [org.aspectj.weaver.AnnotationAJ]))
+  (:import [org.aspectj.weaver AnnotationAJ]))
 
 (defn
   make-query-views-aspectj-aware!
